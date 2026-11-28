@@ -1,107 +1,101 @@
 # PDF Data Injector
 
-This application allows users to dynamically inject data from an Excel spreadsheet into a PDF template. It provides a graphical user interface (GUI) to visually position text fields onto a preview of the PDF, and then batch-generates multiple personalized PDF documents, each populated with data from a row in the Excel file.
+A desktop app that fills a PDF template with data from an Excel sheet. You place each
+Excel column on a preview of the PDF with the mouse, and the app generates one filled PDF
+per row. Right-to-left text (Hebrew, Arabic) can be switched on per field.
 
-## Key Features
+It also has a **Signature Mode** for stamping signature images onto a PDF.
 
-* **PDF Template Loading:** Load an existing PDF file to be used as a template (processes the first page).
-* **Excel Data Import:** Import data from Excel files (`.xlsx`, `.xls`). Each column in the Excel sheet represents a distinct text field to be injected.
-* **Visual Field Placement:**
-    * Interactive PDF preview.
-    * Click on the preview to define the coordinates for text fields.
-    * Drag-and-drop colored markers for precise positioning of each field.
-    * A sidebar lists all columns (fields) from the Excel file, each with a "Move" button for re-positioning.
-* **Live Text Preview:**
-    * Displays sample text from the selected Excel row directly onto the PDF preview.
-    * Automatically updates the preview when font, font size, or Right-to-Left (RTL) settings are changed.
-* **Font Configuration:**
-    * Select font family from system-installed fonts.
-    * Specify font size.
-* **Right-to-Left (RTL) Text Support:**
-    * Individually configure each text field for RTL languages (e.g., Hebrew, Arabic).
-    * Toggle RTL status via a checkbox in the sidebar or by double-clicking the corresponding marker on the PDF preview.
-* **Preview Navigation & Control:**
-    * **Zoom:** Zoom in and out of the PDF preview using dedicated buttons or the mouse wheel.
-    * **Pan:** Pan the PDF preview by clicking and dragging (left mouse button) on the canvas background.
-    * **Excel Row Navigation:** Use "↑" (previous row) and "↓" (next row) buttons to cycle through Excel data for preview.
-* **PDF Generation:**
-    * **"Generate current PDF":** Create a single PDF file based on the currently previewed Excel row data. Prompts for a save location.
-    * **"Generate PDF Files":** Batch-create PDF files for all rows in the Excel sheet. Files are saved in the designated output folder.
-* **Output Directory Selection:** Choose a folder where the generated PDF files will be saved.
-* **Status Bar:** Provides user feedback and instructions at the bottom of the application window.
+## Features
 
-## Prerequisites and Installation
+### Text injection
 
-1.  **Python:** Ensure Python 3.6 or higher is installed.
-2.  **Python Libraries:** Install the required Python libraries. It's recommended to use a virtual environment.
+- **PDF template.** Load any PDF, including multi-page files. Each field can be placed on
+  any page.
+- **Excel data.** Load an `.xlsx` or `.xls` file. Every column becomes a field, named
+  after the value in the first row.
+- **Visual placement.** Click on the preview to place a field, then drag its coloured
+  marker to fine-tune. **Move** repositions a field, and **Dup** adds a second copy of the
+  same column so it can appear in more than one place.
+- **Per-field settings.** Font size, alignment (left, centre, right) and RTL for each
+  field. The font family is chosen once, from the fonts installed on the system.
+- **Live preview.** The preview shows real data from the sheet. Step through the rows
+  with **↑** and **↓**, or hide the text with **Show/Hide Preview**.
+- **Navigation.** Zoom with the buttons or the mouse wheel, drag the background to pan,
+  and move between pages with **< Prev Page** and **Next Page >**.
+- **Output.** **Generate Current PDF** saves a single file for the row shown in the
+  preview. **Generate PDF Files** creates a file for every row in the output folder.
+- **Light and dark theme**, switched with **Toggle Theme**.
 
-    ```bash
-    pip install pandas PyMuPDF arabic_reshaper python-bidi matplotlib
-    ```
+### Signature Mode
 
-    * `pandas`: For reading and processing Excel files.
-    * `PyMuPDF` (fitz): For PDF manipulation (reading, writing, image rendering).
-    * `arabic_reshaper`: For shaping characters in RTL languages like Arabic.
-    * `python-bidi`: For applying the Bidirectional Algorithm for RTL text.
-    * `matplotlib`: For finding system font file paths.
+- Choose **Signature Mode** under *Operation Mode*.
+- Load one or more signature images (PNG, JPG, BMP, GIF or TIFF), click on the PDF to
+  place one, drag it to move it and drag its handles to resize it.
+- **Create Signed PDF** saves a new file. Every placed signature is stamped at the same
+  position on all pages of the document.
 
-## Usage Instructions
+## Installation
 
-1.  **Launch the Application:**
-    Run the Python script from your terminal:
-    ```bash
-    python PDFDataInjector.py
-    ```
+Python 3 is required. Using a virtual environment is recommended.
 
-2.  **Load Files:**
-    * **Load PDF Template:** Click the "Select PDF" button and choose your PDF template file. The preview will update.
-    * **Load Excel Data File:** Click the "Select Excel" button and choose your data file. The number of columns in the Excel file will determine the number of available text fields. The right-hand sidebar will populate accordingly.
-    * **Select Output Folder:** Click the "Select Folder" button and choose the directory where generated PDFs will be saved.
+```bash
+pip install pandas openpyxl PyMuPDF customtkinter Pillow python-bidi matplotlib
+```
 
-3.  **Configure Font:**
-    * Select the desired **Font Family** from the dropdown list.
-    * Enter the desired **Size** in the font size field.
+| Library | Used for |
+|---|---|
+| `pandas`, `openpyxl` | Reading the Excel file |
+| `PyMuPDF` (`fitz`) | Rendering the preview and writing the PDFs |
+| `customtkinter` | The user interface |
+| `Pillow` | Preview and signature images |
+| `python-bidi` | Right-to-left text |
+| `matplotlib` | Locating the file of the selected system font |
 
-4.  **Position Text Fields:**
-    * For each "Column" (text field) listed in the right-hand sidebar:
-        * Click the **"Move"** button next to the column you wish to position.
-        * Then, click on the PDF preview image at the desired location for this field. A colored marker will appear.
-        * Alternatively, without clicking "Move", you can click directly on the PDF preview to sequentially place the next unassigned field.
-    * You can drag any existing colored marker on the preview to adjust its position.
-    * For each field, you can check/uncheck the **"RTL"** checkbox in the sidebar to set text direction. You can also toggle the RTL status by double-clicking the corresponding marker on the PDF.
-    * A "✔" status indicates the field is positioned; "✖" indicates it's not yet positioned.
+Reading the older `.xls` format also needs `xlrd`.
 
-5.  **Preview and Navigate:**
-    * Use the **"+"** and **"-"** buttons or the mouse wheel to **Zoom** the PDF preview.
-    * Click and drag (with the left mouse button) on the PDF background to **Pan** the view.
-    * Use the **"↑"** (Previous Row) and **"↓"** (Next Row) buttons to cycle through data from your Excel file. The text preview on the PDF will update.
-    * Click the **"Show/Hide Preview"** button to toggle the visibility of the live text on the PDF.
+## Usage
 
-6.  **Generate PDFs:**
-    * **"Generate current PDF":** After positioning all fields and selecting a desired data row from Excel, click this button. You will be prompted to choose a name and location to save this single PDF.
-    * **"Generate PDF Files":** Click this button to create PDF files for *all* rows in your Excel file. The files will be saved in the selected output folder, typically named `output_pdf_{row_number}.pdf`.
+Start the app:
 
-## Important Notes
+```bash
+python PDFDataInjector.py
+```
 
-* **PDF Template:** The application currently uses only the first page of the selected PDF template.
-* **Excel File:**
-    * Data is read from the first sheet of the Excel file.
-    * It assumes there is no header row, and data starts from the first row.
-    * Each column in the Excel file corresponds to a separate text field.
-* **Fonts:**
-    * The application relies on the selected fonts being properly installed on your operating system and accessible. `matplotlib.font_manager` is used to locate the font file path.
-    * Correct rendering of text (especially for RTL languages) depends on the font's support for the required characters.
-* **Default RTL:** When an Excel file is loaded, new fields default to RTL (Right-to-Left) being checked.
+### Filling a template
 
-## File Structure (Input/Output)
+1. **Select PDF**, **Select Excel** and **Select Folder** (the output folder).
+2. Choose the **Font Family**.
+3. Place the fields. Click on the preview to place the next field that has no position
+   yet, or click **Move** next to a field and then click where it should go. Drag a
+   marker to adjust it. A field shows `✔ (P.n)` once it is placed, with the page number.
+4. Set the size, alignment and **RTL** for each field in the sidebar. Double-clicking a
+   marker also toggles RTL.
+5. Check the result against a few rows with **↑** and **↓**.
+6. Click **Generate Current PDF** for one file, or **Generate PDF Files** for all rows.
 
-* **Input:**
-    * A PDF file to serve as the template (effectively single-page usage).
-    * An Excel file (`.xlsx` or `.xls`) where each row represents an individual document and each column represents a data field.
-* **Output:**
-    * Multiple PDF files in the specified output directory, each populated with data from a corresponding row in the Excel file.
+### Signing a PDF
 
----
+1. Choose **Signature Mode** and **Select PDF**.
+2. **Load New Signature Image**, then click on the PDF to place it.
+3. Move and resize it as needed, then click **Create Signed PDF**.
 
-Author: stas.meirovich@gmail.com
-License: [GNU General Public License v3.0]
+## Notes
+
+- **Header row.** The first row of the sheet is treated as a header: it names the fields
+  and is not turned into a PDF. If the sheet has no header, tick **Include first row
+  (header) in output**.
+- **Sheet.** Data is read from the first sheet of the Excel file.
+- **File names.** Batch output is named `output_pdf_1.pdf`, `output_pdf_2.pdf` and so on,
+  in row order.
+- **Fonts.** The selected font must be installed on the system and must contain the
+  characters you need, especially for RTL languages.
+- **RTL default.** New fields start with RTL switched on.
+
+## Author
+
+Stas Meirovich, stas.meirovich@gmail.com
+
+## License
+
+GNU General Public License v3.0.
